@@ -1,0 +1,26 @@
+@model JabalClear.Models.ExecutionHistoryViewModel
+@{
+    ViewData["Title"] = "Execution History";
+}
+
+<div class="page-heading d-flex justify-content-between align-items-end mb-4">
+    <div><div class="eyebrow">Audit trail</div><h1>Execution history</h1><p class="text-muted mb-0">Shipment @Model.ShipmentId</p></div>
+    <a asp-action="Dashboard" asp-route-id="@Model.ShipmentId" class="btn btn-outline-primary">Back to dashboard</a>
+</div>
+
+<div class="card workspace-card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Time</th><th>Agent</th><th>Action</th><th>Duration</th></tr></thead>
+                <tbody>
+                @foreach (var entry in Model.Entries)
+                {
+                    <tr><td>@entry.CreatedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")</td><td><strong>@entry.AgentName</strong></td><td><code>@entry.StepAction</code></td><td>@(entry.ExecutionMs.HasValue ? $"{entry.ExecutionMs} ms" : "—")</td></tr>
+                }
+                @if (Model.Entries.Count == 0) { <tr><td colspan="4" class="text-muted">No execution entries found.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

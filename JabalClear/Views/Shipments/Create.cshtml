@@ -1,0 +1,26 @@
+@model JabalClear.Models.ShipmentUploadViewModel
+@{
+    ViewData["Title"] = "New Shipment";
+    var isArabic = Context.Items["JabalClearLanguage"]?.ToString() == "ar";
+}
+
+<div class="page-heading mb-4"><div class="eyebrow">@(isArabic ? "إدخال المستندات" : "Document intake")</div><h1>@(isArabic ? "مراجعة شحنة جديدة" : "Review a new shipment")</h1><p class="text-muted">@(isArabic ? "ارفع الفاتورة التجارية وقائمة التعبئة لبدء التدقيق." : "Upload the commercial invoice and packing list to start the audit.")</p></div>
+<div class="card workspace-card"><div class="card-body p-4 p-lg-5">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()<div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+        <h2 class="section-title">@(isArabic ? "تفاصيل الشحنة" : "Shipment details")</h2>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6"><label asp-for="OriginHub" class="form-label">@(isArabic ? "ميناء المنشأ" : "Origin port")</label><input asp-for="OriginHub" class="form-control" /><span asp-validation-for="OriginHub" class="text-danger"></span></div>
+            <div class="col-md-6"><label asp-for="DestinationPort" class="form-label">@(isArabic ? "ميناء الوجهة" : "Destination port")</label><select asp-for="DestinationPort" class="form-select"><option value="Apapa Port, Lagos">Apapa Port, Lagos</option><option value="Tin Can Island, Lagos">Tin Can Island, Lagos</option><option value="Mombasa">Mombasa</option><option value="Tema">Tema</option></select></div>
+            <div class="col-md-4"><label asp-for="Incoterms" class="form-label">Incoterms</label><select asp-for="Incoterms" class="form-select"><option>FOB</option><option>CIF</option></select></div>
+            <div class="col-md-3"><label asp-for="TotalInvoiceValue" class="form-label">@(isArabic ? "قيمة الفاتورة" : "Invoice value")</label><input asp-for="TotalInvoiceValue" class="form-control" /><span asp-validation-for="TotalInvoiceValue" class="text-danger"></span></div>
+            <div class="col-md-2"><label asp-for="Currency" class="form-label">@(isArabic ? "العملة" : "Currency")</label><input asp-for="Currency" class="form-control" maxlength="3" /></div>
+        </div>
+        <h2 class="section-title">@(isArabic ? "بيانات المورد" : "Supplier details")</h2>
+        <div class="row g-3 mb-4"><div class="col-md-4"><label asp-for="SupplierName" class="form-label">@(isArabic ? "اسم المورد" : "Supplier name")</label><input asp-for="SupplierName" class="form-control" /></div><div class="col-md-4"><label asp-for="SupplierEmail" class="form-label">@(isArabic ? "البريد الإلكتروني" : "Supplier email")</label><input asp-for="SupplierEmail" class="form-control" /></div><div class="col-md-4"><label asp-for="SupplierPhone" class="form-label">@(isArabic ? "الهاتف" : "Supplier phone")</label><input asp-for="SupplierPhone" class="form-control" /></div></div>
+        <h2 class="section-title">@(isArabic ? "المستندات" : "Documents")</h2>
+        <div class="row g-3 mb-4"><div class="col-md-6"><label asp-for="InvoiceFile" class="form-label">@(isArabic ? "الفاتورة التجارية" : "Commercial invoice")</label><input asp-for="InvoiceFile" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.xlsx,.xlsm,.txt,.csv" /><span asp-validation-for="InvoiceFile" class="text-danger"></span></div><div class="col-md-6"><label asp-for="PackingListFile" class="form-label">@(isArabic ? "قائمة التعبئة" : "Packing list")</label><input asp-for="PackingListFile" class="form-control" accept=".pdf,.png,.jpg,.jpeg,.bmp,.tif,.tiff,.xlsx,.xlsm,.txt,.csv" /><span asp-validation-for="PackingListFile" class="text-danger"></span></div></div>
+        <div class="d-flex justify-content-end gap-2"><a asp-action="Index" class="btn btn-outline-secondary">@(isArabic ? "إلغاء" : "Cancel")</a><button class="btn btn-primary px-4" type="submit">@(isArabic ? "بدء التدقيق" : "Start full audit")</button></div>
+    </form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Application/">
+    <Project Path="JabalClear/JabalClear.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="JabalClear.Data/JabalClear.Data.csproj" />
+    <Project Path="JabalClear.Services/JabalClear.Services.csproj" />
+    <Project Path="JabalClear.Shared/JabalClear.Shared.csproj" />
+  </Folder>
+</Solution>

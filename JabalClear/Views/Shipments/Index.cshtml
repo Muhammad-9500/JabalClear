@@ -1,0 +1,43 @@
+@model JabalClear.Models.ShipmentListViewModel
+@{
+    ViewData["Title"] = "Shipment Portfolio";
+    var isArabic = Context.Items["JabalClearLanguage"]?.ToString() == "ar";
+}
+
+<div class="page-heading d-flex justify-content-between align-items-end gap-3 mb-4">
+    <div><div class="eyebrow">@(isArabic ? "منصة الامتثال التجاري" : "Trade compliance workspace")</div><h1>@(isArabic ? "محفظة الشحنات" : "Shipment portfolio")</h1><p class="text-muted mb-0">@(isArabic ? "مراقبة مخاطر الشحنات من دبي إلى أفريقيا في مكان واحد." : "Monitor pre-shipment risk from Dubai to Africa in one place.")</p></div>
+    <div class="d-flex gap-2">
+        <a asp-action="Create" class="btn btn-outline-primary">@(isArabic ? "شحنة جديدة" : "New shipment")</a>
+        <form asp-action="Demo" method="post">@Html.AntiForgeryToken()<button class="btn btn-primary" type="submit">@(isArabic ? "تشغيل العرض الذهبي" : "Run 1-Click Golden Demo Packet")</button></form>
+    </div>
+</div>
+
+@if (TempData["Error"] is string error) { <div class="alert alert-danger">@error</div> }
+@if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="metric-card"><span>@(isArabic ? "إجمالي الشحنات" : "Total shipments")</span><strong>@Model.Shipments.Count</strong><small>@(isArabic ? "كل الشحنات المسجلة" : "All registered shipments")</small></div></div>
+    <div class="col-md-3"><div class="metric-card severity-warning"><span>@(isArabic ? "بانتظار الاعتماد" : "Awaiting approval")</span><strong>@Model.AwaitingApprovalCount</strong><small>@(isArabic ? "تحتاج مراجعة بشرية" : "Need human review")</small></div></div>
+    <div class="col-md-3"><div class="metric-card"><span>@(isArabic ? "الرسوم المقدرة" : "Estimated duty")</span><strong>AED @Model.TotalDutyAed.ToString("N0")</strong><small>NGN @Model.TotalDutyNgn.ToString("N0")</small></div></div>
+    <div class="col-md-3"><div class="metric-card severity-critical"><span>@(isArabic ? "حالات حرجة" : "Critical cases")</span><strong>@Model.CriticalCount</strong><small>@(isArabic ? "تحتاج إجراءً" : "Require action")</small></div></div>
+</div>
+
+<div class="card workspace-card">
+    <div class="card-body p-0">
+        <div class="d-flex justify-content-between align-items-center p-4 border-bottom"><h2 class="section-title mb-0">@(isArabic ? "الشحنات الأخيرة" : "Recent shipments")</h2><span class="text-muted small">@(isArabic ? "آخر تحديث" : "Live review queue")</span></div>
+        @if (Model.Shipments.Count == 0)
+        {
+            <div class="empty-state m-4"><h3>@(isArabic ? "ابدأ بالشحنة التجريبية" : "Start with the golden demo")</h3><p>@(isArabic ? "شغّل حزمة دبي إلى أبّابا لترى الوكلاء الثلاثة يعملون." : "Run the Dubai-to-Apapa packet to watch all three agents work.")</p><form asp-action="Demo" method="post">@Html.AntiForgeryToken()<button class="btn btn-primary" type="submit">@(isArabic ? "تشغيل الآن" : "Run demo now")</button></form></div>
+        }
+        else
+        {
+            <div class="table-responsive"><table class="table shipment-table align-middle mb-0"><thead><tr><th>@(isArabic ? "المسار" : "Route")</th><th>@(isArabic ? "المورد" : "Supplier")</th><th>@(isArabic ? "القيمة" : "Invoice value")</th><th>@(isArabic ? "الرسوم المقدرة" : "Estimated duty")</th><th>@(isArabic ? "الحالة" : "Status")</th><th></th></tr></thead><tbody>
+            @foreach (var shipment in Model.Shipments)
+            {
+                var statusClass = shipment.DisplayStatus is "Approved" or "Audited" or "Reconciled" ? "clear" : shipment.DisplayStatus == "AwaitingApproval" ? "warning" : shipment.DisplayStatus == "Failed" ? "critical" : "neutral";
+                <tr><td><a asp-action="Details" asp-route-id="@shipment.Id" class="shipment-link"><strong>@shipment.Route</strong><small>@shipment.Id</small></a></td><td>@shipment.SupplierName</td><td>@shipment.Currency @shipment.InvoiceValue.ToString("N2")</td><td><strong>AED @shipment.EstimatedDutyAed.ToString("N2")</strong><small>NGN @shipment.EstimatedDutyNgn.ToString("N0")</small></td><td><span class="risk-pill risk-@statusClass">@shipment.DisplayStatus</span></td><td><a asp-action="Details" asp-route-id="@shipment.Id" class="btn btn-sm btn-outline-primary">@(isArabic ? "فتح" : "Open")</a></td></tr>
+            }
+            </tbody></table></div>
+        }
+    </div>
+</div>

@@ -1,0 +1,59 @@
+@{
+    var currentLanguage = Context.Items["JabalClearLanguage"]?.ToString() ?? Context.Request.Query["lang"].ToString();
+    if (currentLanguage is not "ar" and not "en") { currentLanguage = "en"; }
+    var isArabic = currentLanguage == "ar";
+    var currentPath = Context.Request.PathBase + Context.Request.Path;
+}
+<!DOCTYPE html>
+<html lang="@currentLanguage" dir="@(isArabic ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - JabalClear</title>
+    <script type="importmap"></script>
+    @if (isArabic)
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.rtl.min.css" />
+    }
+    else
+    {
+        <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    }
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/JabalClear.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand brand-lockup" asp-controller="Shipments" asp-action="Index">JabalClear <span>| جبل كلير</span></a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Shipments" asp-action="Index">@(isArabic ? "لوحة التحكم" : "Dashboard")</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Shipments" asp-action="Create">@(isArabic ? "شحنة جديدة" : "New shipment")</a></li>
+                        <li class="nav-item"><a class="nav-link text-dark" asp-controller="Home" asp-action="Index">@(isArabic ? "عن المنصة" : "About")</a></li>
+                    </ul>
+                    <div class="language-switcher" aria-label="Language switcher">
+                        <a class="@(isArabic ? "" : "active")" href="@currentPath?lang=en">English</a><span>|</span><a class="@(isArabic ? "active" : "")" href="@currentPath?lang=ar">العربية</a>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+    <footer class="border-top footer text-muted">
+        <div class="container">&copy; 2026 - JabalClear</div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
